@@ -367,7 +367,7 @@ gcloud scheduler jobs pause|resume|delete aga-summary-weekly --project aga-compl
 | ALLOWED_GROUP_IDS | ✅ 2 กลุ่ม: ศิริราช + Test (ใช้กับ morning/daily) |
 | SUMMARY_MIRRORS | ✅ 2 คู่: `Cc0527...:Cc0527...` + `C508e43f...(Project.ศิริราช_พุทธมณฑล):Cc0527...` |
 | Security `/notify` | ✅ X-Notify-Key header |
-| Budget alert | ✅ ใช้ตัวเดิมของ user: `AGA Siriraj Complaint Bot_Budget Alert (เฉพาะบอทศิริราช)` (เดิม ฿50, 50/100% — user จะปรับเอง) · มี budget ของ Bait Bot ฿150 และยอดรวมทั้งบัญชี ฿300 แยกอยู่แล้ว |
+| Budget alert | ✅ `AGA Siriraj Complaint Bot_Budget Alert (เฉพาะบอทศิริราช)` **฿100/เดือน** — เตือน 50% / 90% / 100% + forecast 100% (ปรับจาก ฿50, 50/100% เมื่อ 27 พ.ย. 2569) · budget อื่นในบัญชี: Bait Bot ฿150, ยอดรวมทั้งบัญชี ฿300 |
 | Cloud Run billing | ⚠️ `cpu-throttling: false` (instance-based) — **ตั้งใจ** เพราะ webhook ตอบ 200 ก่อนแล้วค่อยประมวลผล · ค่าใช้จ่ายพุ่งช่วงปลายเดือนเพราะ free tier หมด (ดู incident 27 พ.ย.) |
 | Building Name Normalize (Dashboard) | ✅ 32 อาคารมาตรฐาน จากทะเบียน 67 อาคาร — `docs/building-registry.md` |
 | Building Name Normalize (gemini.js / ต้นทาง) | ✅ Deploy 2 ส.ค. — production verified (W176 = ตึกสยามินทร์) |
@@ -388,7 +388,7 @@ gcloud scheduler jobs pause|resume|delete aga-summary-weekly --project aga-compl
   2. **ข้อความในกลุ่มเพิ่มขึ้นราว 2 เท่า** — webhook จาก LINE ~14 → ~27 ครั้ง/วัน (เป็นข้อความจริงทั้งหมด ไม่ใช่ bot) · ค่า Gemini/วัน ฿0.63 → ฿1.54
   3. ต้นเหตุที่ทำให้ free tier หมดเร็ว: `cpu-throttling: false` = instance-based billing → 1 ข้อความทำให้ instance เปิดค้างและเสียเงิน ~15 นาที (99% ของค่า Cloud Run คือ SKU "CPU (Instance-based billing)")
 - **ทำไมยังไม่เปลี่ยนเป็น request-based:** webhook ตอบ 200 ก่อนแล้วค่อยประมวลผล ถ้าเปิด throttling งานหลังตอบจะค้าง · และย้ายงานไปทำก่อนตอบก็ไม่ได้ เพราะงานแจ้งปัญหาใช้เวลา median 8.4 วิ / p90 13.9 วิ / max 33.6 วิ + cold start ~4 วิ ขณะที่ LINE เคยตัดสาย (499) ที่ 3.6–5.9 วิ (18 พ.ย.) → ถ้าจะทำต้องใช้คิว **Cloud Tasks** (แผน B′: webhook ใส่คิวแล้วตอบ 200 → worker `/tasks/line-event` ประมวลผล → เปิด throttling)
-- **ตัดสินใจ (user):** เลือก **A+C** — คง instance-based ไว้ (เสีย ~฿25–40 ปลายเดือน) + ใช้ budget alert เดิมของ user (เฉพาะบอทศิริราช — user ปรับวงเงินเอง; ตัว ฿100 ที่ agent สร้างซ้ำถูกลบแล้ว) · ทำ B′ เมื่อ alert เตือนบ่อย หรือข้อความ/กลุ่มเพิ่มขึ้นจนค่าใช้จ่ายสูง (ประเมินว่าถ้าข้อความเพิ่ม 2 เท่า → ~฿150/เดือน)
+- **ตัดสินใจ (user):** เลือก **A+C** — คง instance-based ไว้ (เสีย ~฿25–40 ปลายเดือน) + ปรับ budget alert เดิม (เฉพาะบอทศิริราช) เป็น ฿100/เดือน เตือน 50/90/100% + forecast 100% (ตัวที่ agent สร้างซ้ำถูกลบแล้ว) · ทำ B′ เมื่อ alert เตือนบ่อย หรือข้อความ/กลุ่มเพิ่มขึ้นจนค่าใช้จ่ายสูง (ประเมินว่าถ้าข้อความเพิ่ม 2 เท่า → ~฿150/เดือน)
 - **วิธีเช็คครั้งหน้า:** Billing → Reports ใช้ URL params `timeRange=CUSTOM_RANGE;from=YYYY-MM-DD;to=YYYY-MM-DD;grouping=GROUP_BY_SKU;projects=aga-complaint-line` แล้วดูคอลัมน์ "Other savings" ของ SKU CPU ถ้าส่วนลดหายแปลว่า free tier หมด
 
 ### 31 ก.ค. 2569 — บอทตอบ "บันทึก Work Order ไม่สำเร็จ (ระบบขัดข้อง)" ทุกครั้ง
